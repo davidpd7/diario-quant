@@ -1,7 +1,7 @@
 [project]
-name = "project-bayoneta"
+name = "diario-quant"
 version = "0.1.0"
-description = "Add your description here"
+description = "Quantitative research on cross-asset markets: regime detection, portfolio metrics, and reproducible data pipelines."
 readme = "README.md"
 authors = [
     { name = "davidpd7", email = "david.5697.9@gmail.com" }
@@ -26,14 +26,14 @@ dev = [
 ]
 
 [project.scripts]
-project-bayoneta = "project_bayoneta:main"
+diario-quant = "diario_quant:main"
 
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.uv]
-# src/project_bayoneta is missing, so the project cannot be built; install dependencies only.
+# src/diario_quant is missing, so the project cannot be built; install dependencies only.
 package = false
 
 [tool.pytest.ini_options]
