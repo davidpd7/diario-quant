@@ -1,55 +1,119 @@
-# When markets get turbulent, what changes for equities and gold?
 
-Seville, 8 December 2026. It’s the Immaculate Conception public holiday.[1] At noon, Seville Airport reported 15 °C.[2] In this notebook I wanted to see whether a model could separate calm from turbulent markets without being told when crises happened, then use that split to see what long-run averages leave out.
 
-That matters when comparing assets. A single volatility estimate can hide how much risk rises during stress. A single return estimate can hide something just as useful: the asset that earns more in turbulent stretches may not be the one that offers the better return for the risk taken.
+# Identifying Financial Market Regimes Through Volatility
 
-## I grouped dates by volatility, not by returns
+## An empirical analysis using Gaussian mixture models
 
-I started with 32 Yahoo Finance price series covering equity indices, large-cap stocks and commodity futures. After screening for missing data, I kept 26 instruments and aligned them on a common observation calendar. For each instrument, I calculated log returns and measured volatility over a trailing window of 30 returns, including the latest one. After standardising each volatility series, I had **6,158 dates from October 2000 to 2 December 2026**. One cost of using a common calendar: the negative WTI futures price in April 2020 made two log returns undefined, so both dates dropped out of the entire panel.
+Seville, 8 December 2026. It’s the Immaculate Conception public holiday, and Seville Airport reported 15 °C at noon. 
 
-I fitted a Gaussian mixture model to those 26 volatility measures. It assigns probabilities to each state, and I classified each date using its most probable state. Each component can describe its own pattern of co-movement across volatility measures. That lets the model distinguish dates with similar average volatility but different patterns across instruments. I used K-means as a simpler benchmark on the same data.
+Financial markets do not behave uniformly over time. Extended periods of relative stability alternate with episodes of uncertainty, financial distress and substantial price fluctuations. Yet many conventional approaches to financial analysis rely on historical averages, implicitly treating observations generated under very different market conditions as comparable.
 
-## Why I chose two regimes when some metrics preferred six
+This raises a fundamental question: **can financial markets be better understood as a collection of distinct statistical regimes rather than a single, homogeneous process?**
 
-I tested two to six components. The silhouette score measures how close observations are to their own cluster compared with the nearest alternative. It was highest at two components for the mixture (0.403) and for K-means (0.566). AIC and BIC, which balance likelihood fit against model complexity, both favoured six within the tested range.
+Volatility provides a natural starting point. Beyond measuring the magnitude of price fluctuations, volatility reflects changes in market uncertainty and risk. It also exhibits persistence: periods of elevated volatility tend to be followed by further turbulent observations, while relatively stable conditions can persist for extended periods.
 
-[Insert Chart 1: Regime-count diagnostics (`fig_model_selection`) — silhouette, AIC/BIC and K-means inertia for two to six components.]
+However, market turbulence is not necessarily an isolated phenomenon. Changes in volatility can occur simultaneously across geographical markets, sectors and asset classes, and their joint behaviour may contain information that individual volatility measures overlook.
 
-I kept two states because I wanted distinguishable groups I could interpret. The model with six components fit the distribution better even after the information criteria penalised it for complexity. Two was the better choice for this particular question, not evidence that financial markets have exactly two states. A silhouette of 0.403 also leaves room for overlap.
+This motivated me to investigate whether the collective volatility behaviour of financial instruments could reveal meaningful market regimes without explicitly defining crisis periods, imposing arbitrary volatility thresholds or using historical event labels during estimation.
 
-## The return gap was more revealing than the volatility gap
+The analysis addresses three questions:
 
-The lower-volatility state accounted for 80.42% of observations and the higher-volatility state for 19.58%. In the higher-volatility state, annualised volatility of the cross-asset return proxy rose from about **13% to 30%**. Its annualised conditional return moved from about **+14% to −9%**, and its Sharpe ratio fell from 0.76 to −0.31. Sharpe measures excess return per unit of volatility; I used a fixed 4% annual risk-free rate. The proxy is an average of the 26 instruments’ log returns, not the return of a tradable portfolio. The annualised figures describe returns on dates in each state, even when those dates came from separate episodes.
+1. Can an unsupervised learning model identify statistically distinguishable market volatility regimes?
+2. Do the inferred regimes exhibit meaningful differences in financial risk, returns and historical behaviour?
+3. How does the performance of individual financial instruments change across these market conditions?
 
-Higher risk is partly what I asked a volatility model to find. The difference in returns is more informative: the model saw volatility estimates, not return direction. Looking back, the nine high-volatility episodes overlapped with periods of stress such as the dot-com bust, the global financial crisis, COVID-19 and the 2025 US tariff shock.
+The objective is not to predict the next financial crisis, but to develop a framework for understanding how financial markets behave under different conditions.
 
-[Insert Chart 2: Prices and volatility by regime (`fig_timeline`) — normalised prices above, average individual rolling volatility below, with high-volatility episodes shaded red.]
+## Identifying market regimes through volatility
 
-The event names were added after fitting. The timeline also shows volatility spikes in 2022 that stayed in the lower-volatility state. The model uses the pattern across instruments rather than a threshold on the average line. The overlap with familiar crises makes the labels easier to interpret; it doesn’t tell me how early the model could have identified them.
+I started with 32 Yahoo Finance price series covering international equity indices, large-cap stocks and commodity futures. After screening for missing data and aligning the retained instruments on a common observation calendar, the final universe consisted of 26 financial series.
 
-## In turbulent markets, Apple led on return and gold led on Sharpe
+For each instrument, I calculated logarithmic returns and estimated volatility using a trailing window of 30 observations. After feature construction and standardisation, the modelling dataset contained **6,158 observations between October 2000 and December 2026**, each represented by 26 volatility measures.
 
-Across the five instruments I examined in detail, all four equity series (Apple, ExxonMobil, the FTSE 100 and the S&P 500) had lower annualised returns and Sharpe ratios in the high-volatility state. Gold futures were the exception: their conditional annualised return rose from 10.55% to 14.27%, and their Sharpe ratio went from 0.441 to 0.517, even as their volatility increased.
+I fitted a Gaussian mixture model (GMM) to this multivariate feature space.
 
-[Insert Chart 3: Cross-asset performance across market regimes (`fig_asset_regime_comparison`) — connected dots compare annualised return, volatility and Sharpe for each instrument.]
+Unlike approaches based on a single volatility indicator, the GMM can identify differences in both the magnitude and the joint structure of volatility across financial instruments. Two periods with similar average market volatility may nevertheless exhibit substantially different patterns of risk across markets.
 
-Apple still had the highest annualised return in the turbulent state, at 16.27%, compared with gold futures’ 14.27%. But Apple’s annualised volatility was 58.77%, against 23.51% for gold futures. Gold had the higher Sharpe ratio and the lowest volatility of the five instruments in that state. That makes it the more defensive of the two in this sample. To call gold a safe haven, I’d need to test how it moved when equities fell sharply, using returns that reflect an investable futures position.
+The model estimates the probability of each observation belonging to each statistical component. Each date is subsequently assigned to its most probable regime.
 
-## What I’d test before using this live
+I also introduced K-means as a simpler, distance-based benchmark to evaluate whether the underlying clustering structure was supported by a different modelling approach.
 
-Two consecutive volatility windows share 29 of their 30 returns. That overlap can make the labels persist even though the mixture doesn’t model transitions between states. The full-sample fit also means I can’t tell how the same approach would have classified a date using only information available at the time. I’d start by refitting on expanding windows and measuring what happens **after** each classification on dates held out of the fit.
+Importantly, asset return direction and historical crisis dates were not used as direct clustering features.
 
-For now, the two-state model is useful for asking which historical risk and return figures change when markets get turbulent. It hasn’t shown that those changes can be forecast or traded.
+## How many market regimes should we distinguish?
 
-*Analysis: David Perez, “Market Regime Identification and Cross-Asset Performance”, Jupyter notebook. Figures are from the saved run.*
+I evaluated specifications containing between two and six components, considering statistical fit, cluster separation, model complexity and temporal continuity.
 
-## Sources
+The results revealed an interesting methodological trade-off.
 
-[1] [BOE: Spain’s 2026 public holiday calendar](https://boe.es/diario_boe/txt.php?id=BOE-A-2025-21667)
+The silhouette score, which measures cluster cohesion and separation, reached its maximum at two components for both the Gaussian mixture model (0.403) and K-means (0.566).
 
-[2] [Seville Airport: noon METAR, 8 December 2026 (Iowa Environmental Mesonet)](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=LEZL&data=metar&year1=2026&month1=12&day1=8&year2=2026&month2=12&day2=9&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=empty&trace=empty&direct=no&report_type=3)
+However, the Akaike and Bayesian information criteria favoured six components within the tested range.
 
-## Discussion
+*[Insert Figure 1 — Regime-count diagnostics: silhouette scores, information criteria and K-means inertia.]*
 
-**What out-of-sample test would convince you that these regime labels add information beyond a simple trailing-volatility threshold?**
+A more complex model can provide a better statistical representation of the underlying probability distribution without necessarily producing clearly distinguishable or economically interpretable states.
+
+I selected two components because my objective was to identify a parsimonious representation of broad market conditions, rather than capture every possible source of heterogeneity in the volatility distribution.
+
+This does not imply that financial markets have exactly two regimes. Instead, it suggests that a two-state representation provides a useful starting point for the research question considered here.
+
+## Do the identified regimes have economic meaning?
+
+Identifying statistically distinguishable clusters is only the first stage of the analysis. The next question is whether those clusters correspond to meaningful differences in financial market behaviour.
+
+In the original unstandardised specification, the low-volatility regime accounted for approximately 80% of observations, while the high-volatility regime represented the remaining 20%.
+
+| Metric | Low-volatility regime | High-volatility regime |
+|---|---:|---:|
+| Annualised return | 14% | −9% |
+| Annualised volatility | 13% | 30% |
+| Sharpe ratio | 0.76 | −0.31 |
+
+These results suggest that the higher-volatility state is characterised not only by greater risk but also by weaker conditional returns and risk-adjusted performance.
+
+The difference in volatility is partly expected, since volatility is the variable used to identify the regimes. The deterioration in returns is particularly interesting because return direction was not directly supplied to the clustering model.
+
+*[Insert Figure 2 — Normalised asset prices and market volatility across historical regimes.]*
+
+The historical interpretation of the inferred regimes also reveals periods of elevated volatility associated with familiar episodes of financial stress, including the dot-com crisis, the global financial crisis, the European sovereign debt crisis, COVID-19 and the 2025 US tariff shock.
+
+These historical events were labelled after estimation. The model was not instructed to identify them.
+
+Nevertheless, I interpret this historical correspondence as evidence of economic plausibility rather than independent forecasting validation.
+
+## What changes across financial instruments?
+
+One of the most useful applications of regime identification is the analysis of conditional financial performance.
+
+Traditional long-run performance metrics can conceal substantial differences in how individual instruments behave under changing market conditions. By separating observations into volatility regimes, it becomes possible to investigate which assets exhibit greater sensitivity to financial turbulence and which demonstrate comparatively defensive characteristics.
+
+*[Insert Figure 3 — Cross-asset performance across market regimes.]*
+
+The original unstandardised specification revealed considerable heterogeneity across the five instruments examined in detail.
+
+All four selected equity instruments experienced lower annualised returns and Sharpe ratios during high-volatility conditions. Gold futures, by contrast, exhibited improved conditional returns and risk-adjusted performance.
+
+Apple maintained a comparatively high positive conditional return during turbulent periods, but its volatility increased substantially. Gold futures offered a lower absolute return than Apple in that regime, while achieving a higher Sharpe ratio.
+
+This distinction illustrates why evaluating financial instruments exclusively through their historical returns can produce an incomplete assessment of their performance.
+
+The instrument with the highest return is not necessarily the instrument offering the highest return per unit of risk.
+
+These findings are descriptive. Establishing gold's properties as a hedge or safe haven would require a separate examination of its conditional relationship with equity market losses.
+
+
+## Final thoughts
+
+The central insight of this analysis is that financial risk and performance should not necessarily be treated as constant characteristics of financial instruments.
+
+They evolve with prevailing market conditions.
+
+Identifying volatility regimes offers a framework for exploring this variation, understanding the joint behaviour of financial markets and investigating how the risk–return characteristics of different instruments change during periods of stability and turbulence.
+
+For now, the model provides a descriptive representation of historical market behaviour. Its predictive value remains an open research question.
+
+---
+
+*Analysis: David Perez, “Market Regime Identification and Cross-Asset Performance”, Jupyter notebook. Figures are from the saved run.
+Notebook available at: https://github.com/davidpd7/diario-quant/blob/main/articles/risk_clustering/notebook.ipynb*
