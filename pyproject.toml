@@ -1,0 +1,42 @@
+[project]
+name = "project-bayoneta"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "davidpd7", email = "david.5697.9@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "pandas>=3.1",
+    "numpy>=2.5",
+    "pyarrow",
+    "yfinance>=1.8",
+    "scikit-learn",
+    "plotly",
+    "ipykernel",
+    "nbformat>=4.2.0",
+    "Jinja2",
+    "matplotlib>=3.11.2"
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[project.scripts]
+project-bayoneta = "project_bayoneta:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+# src/project_bayoneta is missing, so the project cannot be built; install dependencies only.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["src"]
+pythonpath = ["src"]
+python_files = ["test_*.py", "*_test.py"]
