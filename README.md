@@ -1,9 +1,17 @@
-# Project Bayoneta
+# Diario Quant
 
 Quantitative research on cross-asset markets: regime detection, portfolio
-metrics, and reproducible data pipelines. This is the **experiments** repo —
-analysis is developed here and published results live in
-[`diario-quant`](https://github.com/davidpd7/diario-quant).
+metrics, and reproducible data pipelines. This repo publishes finished
+results — each piece of work lives under `articles/` with its notebook,
+rendered article, and code.
+
+## Published work
+
+- **Risk clustering across markets** — regime detection on 26 equity and
+  commodity instruments (2000–2026) via GMM/K-means, and what two volatility
+  regimes reveal about returns, Sharpe and gold's behavior in turbulent
+  markets:
+  `articles/risk_clustering/`
 
 ## Contents
 
@@ -15,14 +23,6 @@ analysis is developed here and published results live in
 | Metrics | `src/metrics` | Plugin-based portfolio analytics: Sharpe ratio, max drawdown, VaR/CVaR, tail-risk, distribution and benchmark comparisons |
 | Reports | `src/reports` | Tabular report interfaces and missing-data summaries |
 | Utilities | `src/utils` | Notebook-to-script and notebook-to-JSON converters |
-
-## Published work
-
-- **Risk clustering across markets** — regime detection on 26 equity and
-  commodity instruments (2000–2026) via GMM/K-means, and what two volatility
-  regimes reveal about returns, Sharpe and gold's behavior in turbulent
-  markets:
-  `articles/risk_clustering/`
 
 ## Getting started
 
@@ -41,10 +41,5 @@ articles/       # one folder per published result, with notebook and rendered ar
 docs/           # documentation
 ```
 
-## Repo conventions
-
-- `project_bayoneta` is private; only finished, publishable results are
-  copied to the public `diario-quant` repo (see the sync script in
-  `../sync_bayoneta_to_diario.sh`).
-- Config lives in `pyproject.toml`; data files (CSV/Parquet/JSON) are
-  git-ignored.
+Config lives in `pyproject.toml`; data files (CSV/Parquet/JSON) are
+git-ignored.
